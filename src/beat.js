@@ -267,6 +267,7 @@
     if (!tab.beat.settings && create) tab.beat.settings = {};
     return tab.beat.settings;
   }
+  App.beatSettings = settingsFor;
   const revisionMode = () => { const s = settingsFor(); return !!(s && s[K.revisionMode]); };
   const revisionLevel = () => { const s = settingsFor(); const n = s ? parseInt(s[K.revisionLevel], 10) : 0; return n >= 0 && n < BD.GENERATIONS.length ? n : 0; };
 

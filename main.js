@@ -32,6 +32,9 @@ const DEFAULT_PREFS = {
   dimMarkup: false,
   showRevisions: true,
   showTags: true,
+  showPeople: true,
+  peopleCollapsed: false,
+  peoplePos: null,
   showPageBreaks: true,
   smartLineBreaks: true,
   autoCaps: true,
@@ -736,6 +739,7 @@ function buildMenu() {
         toggle('Show Page Breaks', 'showPageBreaks'),
         toggle('Show Revisions', 'showRevisions'),
         toggle('Show Tags', 'showTags'),
+        toggle('Show People in Scene', 'showPeople', 'CmdOrCtrl+Shift+P'),
         toggle('Typewriter Scrolling', 'typewriter'),
         { type: 'separator' },
         { label: 'Interface Size', submenu: [

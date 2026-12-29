@@ -57,6 +57,15 @@
         </div>
         <div id="cards-grid"></div>
       </div>
+      <aside id="people" aria-label="People in this scene" hidden>
+        <div class="people-head">
+          <svg class="people-icon" viewBox="0 0 22 34" width="9" height="14" aria-hidden="true"><circle cx="11" cy="7" r="5.2"/><path d="M3.8 32.5 C3.8 20 6 14.4 11 14.4 C16 14.4 18.2 20 18.2 32.5 Z"/></svg>
+          <span id="people-title" class="people-title">This scene</span>
+          <button id="people-reset" type="button" title="Put everyone back in a row">Reset</button>
+          <button id="people-min" type="button" title="Fold away" aria-expanded="true">&#8211;</button>
+        </div>
+        <div id="people-stage"></div>
+      </aside>
     </section>
 
     <aside id="preview" class="panel" hidden>
@@ -103,5 +112,6 @@
 <script src="views.js"></script>
 <script src="spell.js"></script>
 <script src="beat.js"></script>
+<script src="people.js"></script>
 </body>
 </html>

@@ -194,6 +194,8 @@ Wrap words in plus signs to +highlight them+. Highlights print with a yellow bac
 
 Macros are words in double braces that fill themselves in when you print. Define one with {{hero = Mae Ellis}} and use it as {{hero}}. Number shots with {{serial shot}} (it counts up each time), print today's date with {{date}} or {{date d MMMM yyyy}}, and number comic panels with {{panel}}.
 
+A small box in the corner shows a peg figure for everyone in the scene you're in: solid pegs speak, pale ones are only mentioned. Drag the pegs around to block the scene; Offbeat remembers where you put them. Drag the box by its title to move it out of the way, fold it with the dash, or hide it with View → Show People in Scene (Ctrl+Shift+P).
+
 The Review menu marks revisions in color (turn on Revision Mode with F8 and everything you type is marked), adds review notes to selected text (Ctrl+Shift+R), tags props, costumes and cast for a breakdown, and keeps alternative versions of a line (Alt+Up and Alt+Down switch between them). Revised lines get the industry-standard asterisks in the margin when you print. Review → Document Settings keeps page size and scene numbering inside the script.
 
 INT. SHORTCUTS - DAY

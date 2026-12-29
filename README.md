@@ -37,6 +37,7 @@ The app isn't code-signed, so the first launch may show **Windows protected your
 - **Line alternatives**: keep several versions of a line and switch between them with Alt+Up and Alt+Down (Review → Line Alternatives)
 - **Highlights and macros**: `+highlighted text+` prints with a yellow background; `{{macros}}` fill in when you print, such as `{{serial shot}}` for shot numbers, `{{date}}` for today's date, `{{panel}}` for comic panels, or your own `{{hero = Mae}}` … `{{hero}}`
 - **Document settings** (Review → Document Settings): paper size, first scene number, first page number, scene and page numbers, and printed heading colors, saved inside the script the way Beat saves them
+- **People in the scene**: a small, quiet box in the corner shows a peg figure for everyone in the scene you're in. Solid pegs have lines; pale ones are only mentioned in the action or tagged as cast. Drag the pegs to block the scene, and Offbeat remembers where they stand, scene by scene, inside the script. Drag the box by its title to move it, fold it away, or hide it with View → Show People in Scene
 - **Reopens your last scripts** where you left off, all of the tabs, each at the same cursor position (Settings → Reopen Last Script on Startup)
 - **Autosave** (on by default, File → Autosave): saves a couple of seconds after you stop typing, when you switch to another app, and when you close, without asking. It works once a script has been saved to a file. Backups of saved versions are kept too (File → Show Backups Folder); autosaves add one at most every 10 minutes
 
@@ -71,6 +72,10 @@ The app isn't code-signed, so the first launch may show **Windows protected your
 | --- |
 | ![Pink and blue revision marks with margin asterisks, prop tags underlined in orange, and a review note open on a line of dialogue](docs/screenshots/revisions.png) |
 
+| People in the scene: peg figures in a corner box you can drag around |
+| --- |
+| ![A small box in the bottom-right corner of the editor with two peg figures, Mae and Desmond, for the two characters in scene 1](docs/screenshots/people.png) |
+
 ## Keyboard shortcuts
 
 | Action | Shortcut |
@@ -91,6 +96,7 @@ The app isn't code-signed, so the first launch may show **Windows protected your
 | Force heading, action, character, transition, lyrics, centered | Ctrl+Alt+1 … 6 |
 | Dual dialogue | Ctrl+Shift+D |
 | Revision mode on / off | F8 |
+| People in scene on / off | Ctrl+Shift+P |
 | Review note | Ctrl+Shift+R |
 | Previous / next version of a line | Alt+Up / Alt+Down |
 | Dim markup | Ctrl+Shift+M |
@@ -130,6 +136,7 @@ src/core/beatdoc.js  Beat's data block (revisions, notes, tags, settings) and ma
 src/app.js           Editor: formatting, smart keys, autocomplete, commands
 src/views.js         Outline, index cards, timeline, preview, dialogs
 src/beat.js          Revisions, review notes, tags and line alternatives in the editor
+src/people.js        Peg figures for the people in the current scene
 src/mode.js          Inline syntax styling for the editor
 test/                Unit tests and end-to-end app tests
 ```

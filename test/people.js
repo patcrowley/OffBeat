@@ -58,7 +58,7 @@ module.exports = async ({ win, loadInto, saveDoc }) => {
   const before = JSON.parse(await rex())['INT. DINER - NIGHT #2'];
   wc.sendInputEvent({ type: 'keyDown', keyCode: 'Up' }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'Up' }); await sleep(150);
   const after = JSON.parse(await rex())['INT. DINER - NIGHT #2'];
-  check('arrow keys move a focused peg', after.WILL && !before.WILL && after.WILL[1] < 0.5, after);
+  check('arrow keys move a focused peg', after.WILL && !before.WILL && after.WILL[1] < 0.66, after);
 
   await at(4); await at(20);
   const left = parseFloat(await js(`[...document.querySelectorAll('#people .peg')].find(x => x.title === 'REX').style.left`));

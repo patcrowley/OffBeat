@@ -102,18 +102,35 @@
   }
 
   /* ---------------- Drawing ---------------- */
+  // Where everyone stands at first: one row across the middle of the floor, or two staggered rows.
   function defaultSpot(i, n) {
     const perRow = n <= 5 ? n : Math.ceil(n / 2);
     const row = Math.floor(i / perRow), col = i % perRow;
     const inRow = row === 0 ? Math.min(perRow, n) : n - perRow;
-    return { x: (col + 1) / (inRow + 1), y: n <= perRow ? 0.5 : (row === 0 ? 0.3 : 0.72) };
+    if (n <= perRow) return { x: (col + 1) / (inRow + 1), y: 0.68 };
+    return { x: (col + (row ? 1 : 0.6)) / (inRow + (row ? 1 : 0.2)), y: row === 0 ? 0.5 : 0.88 };
   }
-  function pegSVG(color, speaks) {
-    const fill = speaks ? color : 'none';
-    const dash = speaks ? '' : ' stroke-dasharray="2.2 1.8"';
-    return `<svg viewBox="0 0 22 34" width="22" height="34" aria-hidden="true">
-      <circle cx="11" cy="7" r="5.2" fill="${fill}" stroke="${color}" stroke-width="1.4"${dash}/>
-      <path d="M3.8 32.5 C3.8 20 6 14.4 11 14.4 C16 14.4 18.2 20 18.2 32.5 Z" fill="${fill}" stroke="${color}" stroke-width="1.4" stroke-linejoin="round"${dash}/>
+  /* A peg figure seen from a three-quarter angle above: a lit sphere for the head, a rounded
+     cone for the body with its base curving away, and a soft shadow on the floor. */
+  function pegSVG(color, i) {
+    const id = 'pg' + i;
+    return `<svg viewBox="0 0 30 44" width="30" height="44" aria-hidden="true">
+      <defs>
+        <radialGradient id="${id}s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0.18">
+          <stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".38" stop-color="#fff" stop-opacity=".08"/>
+          <stop offset=".62" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+        <radialGradient id="${id}h" cx="36%" cy="32%" r="70%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/>
+          <stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient>
+      </defs>
+      <ellipse cx="17.5" cy="39.6" rx="11.5" ry="3.6" fill="url(#${id}s)"/>
+      <path d="M6 37.2 C6 25.5 9.2 18.2 15 18.2 C20.8 18.2 24 25.5 24 37.2 A9 2.9 0 0 1 6 37.2 Z" fill="${color}"/>
+      <path d="M6 37.2 C6 25.5 9.2 18.2 15 18.2 C20.8 18.2 24 25.5 24 37.2 A9 2.9 0 0 1 6 37.2 Z" fill="url(#${id}b)"/>
+      <path d="M6.2 37.4 A9 2.9 0 0 0 23.8 37.4" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".8"/>
+      <ellipse cx="15" cy="18.9" rx="3.4" ry="1.2" fill="#000" fill-opacity=".14"/>
+      <circle cx="15" cy="11" r="6.6" fill="${color}"/>
+      <circle cx="15" cy="11" r="6.6" fill="url(#${id}h)"/>
     </svg>`;
   }
 
@@ -134,28 +151,32 @@
     placeBox(App.prefs && App.prefs.peoplePos);
     titleEl.textContent = scene.number ? `Scene ${scene.number}` : 'This scene';
     titleEl.title = scene.title;
-    stage.innerHTML = people.map((p, i) => {
+    stage.innerHTML = '<div class="people-floor" aria-hidden="true"></div>' + people.map((p, i) => {
       const label = titleCase(p.name.split(/\s+/)[0]);
       return `<div class="peg${p.speaks ? '' : ' quiet'}" data-i="${i}" tabindex="0" role="button"
         aria-label="${esc(p.name)}, ${p.speaks ? 'speaks in this scene' : 'mentioned in this scene'}. Drag or use the arrow keys to move."
-        title="${esc(p.name)}${p.speaks ? '' : ' (mentioned, no lines)'}">${pegSVG(p.color, p.speaks)}<span>${esc(label)}</span></div>`;
+        title="${esc(p.name)}${p.speaks ? '' : ' (mentioned, no lines)'}">${pegSVG(p.color, i)}<span>${esc(label)}</span></div>`;
     }).join('');
     place();
   }
   function clamp(v) { return Math.max(0, Math.min(1, +v)); }
   // Keep a whole peg and its name inside the box.
+  // Keep a whole peg (it stands on its spot) and its name inside the box.
   function keepIn(p) {
-    const w = stage.clientWidth || 220, h = stage.clientHeight || 112;
-    const mx = Math.min(0.5, 26 / w), my = Math.min(0.5, 23 / h);
+    const w = stage.clientWidth || 220, h = stage.clientHeight || 124;
+    const mx = Math.min(0.5, 22 / w);
     p.x = Math.max(mx, Math.min(1 - mx, p.x));
-    p.y = Math.max(my, Math.min(1 - my, p.y));
+    p.y = Math.max(Math.min(0.9, 40 / h), Math.min(1 - 14 / h, p.y));
   }
+  // Farther back (higher up the floor) is smaller and drawn behind.
   function place() {
     stage.querySelectorAll('.peg').forEach(el => {
       const p = people[+el.dataset.i];
       keepIn(p);
       el.style.left = (p.x * 100) + '%';
       el.style.top = (p.y * 100) + '%';
+      el.style.setProperty('--depth', (0.74 + 0.34 * p.y).toFixed(3));
+      el.style.zIndex = String(10 + Math.round(p.y * 100));
     });
   }
 

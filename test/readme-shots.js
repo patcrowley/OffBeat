@@ -86,6 +86,7 @@ module.exports = async ({ win }) => {
 
   // 9. People in the scene
   await js(`App.setDocument(Samples.sample, null, 'The Last Reel.fountain')`); await sleep(800); await ignoreNames();
-  await js(`App.cm.setCursor({line: 16, ch: 0}); App.cm.scrollTo(null, App.cm.charCoords({line: 9, ch: 0}, 'local').top - 60); App.cm.focus()`); await sleep(2800);   // let the last toast fade
+  await js(`App.cm.setCursor({line: 16, ch: 0}); App.cm.scrollTo(null, App.cm.charCoords({line: 9, ch: 0}, 'local').top - 60); App.cm.focus()`); await sleep(600);
+  await js(`document.getElementById('people-table').click(); App.cm.focus()`); await sleep(2400);   // let the last toast fade
   await shot('people.png');
 };

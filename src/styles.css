@@ -430,3 +430,15 @@ h3.sub { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
 .peg.dragging { z-index: 2; }
 .people-head { cursor: grab; user-select: none; touch-action: none; }
 #people.moving, #people.moving .people-head { cursor: grabbing; opacity: 1; }
+
+/* Figures and the table in the people box */
+.peg { width: 32px; height: 48px; transform: translate(-50%, -92%) scale(var(--depth, 1)); transform-origin: 50% 92%; }
+.peg:hover svg { filter: brightness(1.06); }
+#people-table { display: inline-flex; align-items: center; gap: 4px; opacity: 0; }
+#people-table svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+#people:hover #people-table, #people-table:focus-visible, #people-table[aria-pressed="true"] { opacity: 1; }
+#people-table[aria-pressed="true"] { color: var(--ink); background: var(--panel-2); }
+#people.collapsed #people-table { display: none; }
+.people-table { position: absolute; transform: translate(-50%, -62%); pointer-events: none; color: #b9aa98; }
+.people-table.long { transform: translate(-50%, -60%); }
+@media (prefers-color-scheme: dark) { .people-table { color: #6f665d; } }

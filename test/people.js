@@ -28,7 +28,7 @@ module.exports = async ({ win, loadInto, saveDoc }) => {
   fs.writeFileSync(F, text);
   await loadInto(win, F); await sleep(700);
 
-  const pegs = () => js(`[...document.querySelectorAll('#people .peg')].map(p => p.title).join('|')`);
+  const pegs = () => js(`[...document.querySelectorAll('#people .peg')].map(p => p.title.split('\\n')[0]).join('|')`);
   const at = (line) => js(`App.cm.setCursor({line: ${line}, ch: 0}); App.cm.focus()`).then(() => sleep(400));
   await at(4);
   check('box shows for a scene with people', await js(`!document.getElementById('people').hidden`));
@@ -43,35 +43,80 @@ module.exports = async ({ win, loadInto, saveDoc }) => {
   check('next scene: its own people', (await pegs()) === 'REX|WILL|JOE (mentioned, no lines)', await pegs());
 
   // Drag Rex to the left edge
-  const rect = JSON.parse(await js(`(() => { const p = [...document.querySelectorAll('#people .peg')].find(x => x.title === 'REX').getBoundingClientRect(); const s = document.getElementById('people-stage').getBoundingClientRect(); return JSON.stringify({ x: p.left + p.width / 2, y: p.top + p.height / 2, sl: s.left, st: s.top, sw: s.width, sh: s.height }); })()`));
+  const rect = JSON.parse(await js(`(() => { const p = [...document.querySelectorAll('#people .peg')].find(x => x.title.split('\\n')[0] === 'REX').getBoundingClientRect(); const s = document.getElementById('people-stage').getBoundingClientRect(); return JSON.stringify({ x: p.left + p.width / 2, y: p.top + p.height / 2, sl: s.left, st: s.top, sw: s.width, sh: s.height }); })()`));
   const mouse = (type, x, y) => wc.sendInputEvent({ type, x: Math.round(x), y: Math.round(y), button: 'left', clickCount: 1 });
   mouse('mouseDown', rect.x, rect.y); await sleep(30);
   for (let k = 1; k <= 8; k++) { mouse('mouseMove', rect.x - k * 12, rect.y + k * 3); await sleep(16); }
   mouse('mouseUp', rect.x - 96, rect.y + 24); await sleep(200);
   const rex = () => js(`(() => { const s = App.beatSettings(); return JSON.stringify(s && s['Offbeat Blocking']); })()`);
   const saved1 = JSON.parse(await rex() || 'null');
-  check('dragging a peg remembers where it is, for this scene only', saved1 && saved1['INT. DINER - NIGHT #2'] && saved1['INT. DINER - NIGHT #2'].REX && saved1['INT. DINER - NIGHT #2'].REX[0] < 0.4 && !saved1['INT. DINER - NIGHT'], saved1);
+  check('dragging a peg remembers where it is, for this scene only', saved1 && saved1['INT. DINER - NIGHT #2'] && saved1['INT. DINER - NIGHT #2'].people.REX && saved1['INT. DINER - NIGHT #2'].people.REX[0] < 0.4 && !saved1['INT. DINER - NIGHT'], saved1);
   check('moving a peg marks the script edited', await js(`App.active.lastDirty === true`));
 
   // Keyboard
-  await js(`[...document.querySelectorAll('#people .peg')].find(x => x.title === 'WILL').focus()`);
-  const before = JSON.parse(await rex())['INT. DINER - NIGHT #2'];
+  await js(`[...document.querySelectorAll('#people .peg')].find(x => x.title.split('\\n')[0] === 'WILL').focus()`);
+  const before = JSON.parse(await rex())['INT. DINER - NIGHT #2'].people;
   wc.sendInputEvent({ type: 'keyDown', keyCode: 'Up' }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'Up' }); await sleep(150);
-  const after = JSON.parse(await rex())['INT. DINER - NIGHT #2'];
+  const after = JSON.parse(await rex())['INT. DINER - NIGHT #2'].people;
   check('arrow keys move a focused peg', after.WILL && !before.WILL && after.WILL[1] < 0.66, after);
 
   await at(4); await at(20);
-  const left = parseFloat(await js(`[...document.querySelectorAll('#people .peg')].find(x => x.title === 'REX').style.left`));
-  check('positions come back when you return to the scene', Math.abs(left - JSON.parse(await rex())['INT. DINER - NIGHT #2'].REX[0] * 100) < 0.2, left);
+  const left = parseFloat(await js(`[...document.querySelectorAll('#people .peg')].find(x => x.title.split('\\n')[0] === 'REX').style.left`));
+  check('positions come back when you return to the scene', Math.abs(left - JSON.parse(await rex())['INT. DINER - NIGHT #2'].people.REX[0] * 100) < 0.2, left);
   await shot('p2-moved.png');
 
   await saveDoc(win, false); await sleep(400);
   const r = BD.read(fs.readFileSync(F, 'utf8'));
-  check('saved in the script, Beat-style, text untouched', r.body === text && r.settings['Offbeat Blocking']['INT. DINER - NIGHT #2'].REX && r.settings['Text Length'] === text.length, r.settings);
+  check('saved in the script, Beat-style, text untouched', r.body === text && r.settings['Offbeat Blocking']['INT. DINER - NIGHT #2'].people.REX && r.settings['Text Length'] === text.length, r.settings);
 
   // Reset puts everyone back and drops the saved spots
   await js(`document.getElementById('people-reset').click()`); await sleep(150);
   check('Reset puts everyone back in a row', (await rex()) === undefined || (await rex()) === null || !JSON.parse(await rex() || '{}')['INT. DINER - NIGHT #2'], await rex());
+
+  // Men and women
+  await at(4);
+  const looks = () => js(`[...document.querySelectorAll('#people .peg')].map(p => p.title.split('\\n')[0].split(' ')[0] + ':' + p.dataset.look).join('|')`);
+  check('first names pick the figure: Mae a woman, Joe and Rex men', (await looks()) === 'MAE:woman|JOE:man|REX:man', await looks());
+  const jr = JSON.parse(await js(`(() => { const p = [...document.querySelectorAll('#people .peg')].find(x => x.title.startsWith('JOE')).getBoundingClientRect(); return JSON.stringify({ x: p.left + p.width / 2, y: p.top + p.height / 2 }); })()`));
+  wc.sendInputEvent({ type: 'mouseDown', x: Math.round(jr.x), y: Math.round(jr.y), button: 'right', clickCount: 1 });
+  wc.sendInputEvent({ type: 'mouseUp', x: Math.round(jr.x), y: Math.round(jr.y), button: 'right', clickCount: 1 }); await sleep(250);
+  if ((await looks()) === 'MAE:woman|JOE:man|REX:man') await js(`[...document.querySelectorAll('#people .peg')].find(x => x.title.startsWith('JOE')).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))`);
+  await sleep(200);
+  check('right-click switches a figure, saved the way Beat stores gender', (await looks()) === 'MAE:woman|JOE:woman|REX:man' && (await js(`App.beatSettings().CharacterData.JOE.gender`)) === 'woman', await looks());
+  await shot('p6-looks.png');
+  await at(20);
+  check('and it holds in every scene', (await looks()).includes('JOE:woman'), await looks());
+  await js(`App.beatSettings().CharacterData.JOE.gender = 'man'`);
+
+  // A table for scenes around one
+  await js(`document.getElementById('people-table').click()`); await sleep(250);
+  const tb = JSON.parse(await rex() || '{}')['INT. DINER - NIGHT #2'] || {};
+  check('Table seats everyone around a table, and is remembered for the scene', tb.table === 'round' && Object.keys(tb.people || {}).sort().join() === 'JOE,REX,WILL'
+    && await js(`!!document.querySelector('#people .people-table.round') && document.getElementById('people-table').getAttribute('aria-pressed') === 'true'`), tb);
+  check('people behind the table are drawn behind it', await js(`(() => { const t = +document.querySelector('.people-table').style.zIndex; return [...document.querySelectorAll('#people .peg')].every(p => (parseFloat(p.style.top) / 100 < 0.62) === (+p.style.zIndex < t)); })()`));
+  await shot('p5-table.png');
+  await at(4);
+  check('the other scene has no table', await js(`!document.querySelector('#people .people-table')`));
+  await at(20);
+  check('the table is still there when you come back', await js(`!!document.querySelector('#people .people-table')`));
+  await js(`document.getElementById('people-table').click()`); await sleep(200);
+  check('clicking Table again takes it away', await js(`!document.querySelector('#people .people-table')`) && !(JSON.parse(await rex() || '{}')['INT. DINER - NIGHT #2'] || {}).table);
+
+  // Clicking someone gives them a line
+  await at(5);   // on MAE's "Last call." line in scene 1
+  const c1 = JSON.parse(await js(`(() => { const p = [...document.querySelectorAll('#people .peg')].find(x => x.title.startsWith('JOE')).getBoundingClientRect(); return JSON.stringify({ x: p.left + p.width / 2, y: p.top + p.height / 2 }); })()`));
+  mouse('mouseDown', c1.x, c1.y); await sleep(30); mouse('mouseUp', c1.x, c1.y); await sleep(250);
+  await js(`document.execCommand('insertText', false, 'Wait for me.')`); await sleep(400);
+  const lines = (await js(`App.cm.getValue()`)).split('\n');
+  check('clicking a person adds their cue and a dialogue line after the paragraph', lines.slice(4, 10).join('|') === 'MAE|Last call.||JOE|Wait for me.|', lines.slice(3, 11));
+  check('and it reads as dialogue', (await js(`App.ensureParsed().lines[8].type`)) === 'dialogue', await js(`App.ensureParsed().lines[8].type`));
+  await at(2);   // middle of an action paragraph
+  await js(`[...document.querySelectorAll('#people .peg')].find(x => x.title.startsWith('REX')).focus()`);
+  wc.sendInputEvent({ type: 'keyDown', keyCode: 'Return' }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'Return' }); await sleep(250);
+  const l2 = (await js(`App.cm.getValue()`)).split('\n');
+  check('Enter on a focused person does the same', l2.slice(2, 8).join('|') === l2[2] + '||REX|||MAE', l2.slice(1, 8));
+  check('the cursor waits on the new dialogue line', (await js(`App.cm.getCursor().line`)) === 5);
+  await js(`cmd('undo')`); await sleep(100);
 
   // Fold away, and the View menu toggle
   await js(`document.getElementById('people-min').click()`); await sleep(200);

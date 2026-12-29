@@ -37,7 +37,7 @@ The app isn't code-signed, so the first launch may show **Windows protected your
 - **Line alternatives**: keep several versions of a line and switch between them with Alt+Up and Alt+Down (Review → Line Alternatives)
 - **Highlights and macros**: `+highlighted text+` prints with a yellow background; `{{macros}}` fill in when you print, such as `{{serial shot}}` for shot numbers, `{{date}}` for today's date, `{{panel}}` for comic panels, or your own `{{hero = Mae}}` … `{{hero}}`
 - **Document settings** (Review → Document Settings): paper size, first scene number, first page number, scene and page numbers, and printed heading colors, saved inside the script the way Beat saves them
-- **People in the scene**: a small, quiet box in the corner shows a shaded peg figure for everyone in the scene you're in, standing on a little floor seen from a three-quarter angle. Pegs farther back look smaller. Solid pegs have lines; pale ones are only mentioned in the action or tagged as cast. Drag the pegs to block the scene, and Offbeat remembers where they stand, scene by scene, inside the script. Drag the box by its title to move it, fold it away, or hide it with View → Show People in Scene
+- **People in the scene**: a small, quiet box in the corner shows a little figure for everyone in the scene you're in, standing on a floor seen from a three-quarter angle. Solid figures have lines; pale ones are only mentioned in the action or tagged as cast. Characters are drawn as a simple man or woman (from the gender Beat keeps for the character, or a guess from the first name; right-click a figure to switch). Click a figure to give that character a line (Offbeat adds the cue and puts the cursor on the dialogue line). Drag figures to block the scene, or click **Table** to seat everyone around a table. Offbeat remembers where everyone stands, and the table, in each scene, inside the script. Drag the box by its title to move it, fold it away, or hide it with View → Show People in Scene
 - **Reopens your last scripts** where you left off, all of the tabs, each at the same cursor position (Settings → Reopen Last Script on Startup)
 - **Autosave** (on by default, File → Autosave): saves a couple of seconds after you stop typing, when you switch to another app, and when you close, without asking. It works once a script has been saved to a file. Backups of saved versions are kept too (File → Show Backups Folder); autosaves add one at most every 10 minutes
 
@@ -72,9 +72,9 @@ The app isn't code-signed, so the first launch may show **Windows protected your
 | --- |
 | ![Pink and blue revision marks with margin asterisks, prop tags underlined in orange, and a review note open on a line of dialogue](docs/screenshots/revisions.png) |
 
-| People in the scene: peg figures in a corner box you can drag around |
+| People in the scene: click someone to give them a line, drag them around, or seat them at a table |
 | --- |
-| ![A small box in the bottom-right corner of the editor with two peg figures, Mae and Desmond, for the two characters in scene 1](docs/screenshots/people.png) |
+| ![A small box in the bottom-right corner of the editor with figures for the characters in the scene standing around a round table](docs/screenshots/people.png) |
 
 ## Keyboard shortcuts
 
